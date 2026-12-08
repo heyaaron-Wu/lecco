@@ -1,0 +1,26 @@
+#g4-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.g4-card{min-width:0;border:1px solid var(--line,var(--border,#DEE5ED));border-radius:12px;background:var(--surface,var(--card,#FFF));color:var(--text,var(--foreground,#172334));padding:20px;overflow:hidden}
+.g4-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.g4-card-title{min-width:0;font-size:18px;line-height:1.35;letter-spacing:-.2px;overflow-wrap:anywhere}
+.g4-card-state{flex:0 0 auto;border-radius:6px;padding:3px 7px;background:var(--surface2,var(--surface-muted,#F1F5F9));color:var(--muted,var(--muted-foreground,#4C5C70));font-size:12px;line-height:1.5;white-space:normal;text-align:right}
+.g4-card-state[data-state=WAN_UP]{color:var(--success,#167453)}
+.g4-card-state[data-state=WAN_DOWN]{color:var(--warning,#9A5D10)}
+.g4-card-state[data-state=permission],.g4-card-state[data-state=read-failed]{color:var(--danger,#BA3549)}
+.g4-card-source,.g4-card-captured{margin:6px 0 0;color:var(--muted,var(--muted-foreground,#4C5C70));font-size:12px;overflow-wrap:anywhere}
+.g4-card-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:7px 14px;margin:18px 0 0;min-width:0}
+.g4-card-fields dt{min-width:0;color:var(--muted,var(--muted-foreground,#4C5C70));font-size:12px;overflow-wrap:anywhere}
+.g4-card-fields dd{min-width:0;margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.g4-card[data-source=archived-real]{border-inline-start:3px solid var(--accent,#2563EB)}
+.g4-card[data-source=live]{border-inline-start:3px solid var(--success,#167453)}
+.g4-card[data-source=mock]{border-inline-start:3px solid var(--control-border,#718096)}
+#data-mode,#g4-refresh,#g4-mock-scenario{min-height:44px}
+@media(max-width:650px),(max-width:950px) and (pointer:coarse){#g4-overview{grid-template-columns:minmax(0,1fr);gap:12px}.g4-card{padding:18px}.g4-card-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
+@media(prefers-reduced-motion:reduce){#g4-overview *,#g4-overview *::before,#g4-overview *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.g4-toolbar{flex-wrap:wrap;align-items:center;gap:12px}.g4-toolbar label{font-weight:600}.g4-toolbar p{flex:1 1 280px;font-weight:400}
+#g4-overview{margin-bottom:24px}#g4-overview[hidden]{display:none}
+html:not([data-data-mode=mock]) [data-view=clash]::after{content:'此模块尚无授权真实数据'}
+@media(max-width:650px){.g4-toolbar{align-items:stretch}.g4-toolbar select{max-width:100%;width:100%}.g4-toolbar p{flex-basis:100%}}
+
+#local-replay-notice{padding:10px 12px;margin:0 0 14px;border-inline-start:3px solid var(--accent,#2563eb);background:var(--surface2,#f1f5f9);color:var(--text);font-size:13px;line-height:1.6}
+.g4-card-state[data-state=loading]{color:var(--muted)}

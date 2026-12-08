@@ -1,0 +1,59 @@
+:root {
+ --lecco-motion:160ms;
+ --lecco-motion-ease:cubic-bezier(.2,.7,.3,1);
+ --lecco-panel-gap:14px;
+ --lecco-panel-pad:clamp(13px,2vw,18px);
+}
+
+/* Only navigation adds these classes. Polling updates do not replay the effect. */
+#content.enter-page :is(.page-heading,[data-view]):not([hidden]) {
+ animation:lecco-page-in var(--lecco-motion) var(--lecco-motion-ease);
+}
+#content.enter-child :is(.page-heading,[data-view]):not([hidden]) {
+ animation:lecco-child-in 180ms var(--lecco-motion-ease);
+}
+#content.enter-parent :is(.page-heading,[data-view]):not([hidden]) {
+ animation:lecco-parent-in var(--lecco-motion) var(--lecco-motion-ease);
+}
+@keyframes lecco-page-in { from { opacity:.84 } }
+@keyframes lecco-child-in { from { opacity:.84;translate:0 4px } }
+@keyframes lecco-parent-in { from { opacity:.88;translate:0 -3px } }
+@keyframes lecco-surface-in { from { opacity:.86;translate:0 3px } }
+
+.precision-home-menu[open] > :not(summary),
+.precision-dialog[open] {
+ animation:lecco-surface-in var(--lecco-motion) var(--lecco-motion-ease);
+}
+.sidebar a,.mobile-nav a,.precision-theme-control button,.precision-actions button,.precision-home-menu summary {
+ transition:background-color var(--lecco-motion) var(--lecco-motion-ease),
+   color var(--lecco-motion) var(--lecco-motion-ease),border-color var(--lecco-motion) var(--lecco-motion-ease);
+}
+html,body,.sidebar,.mobile-nav {
+ transition:background-color var(--lecco-motion) var(--lecco-motion-ease),color var(--lecco-motion) var(--lecco-motion-ease);
+}
+
+#content > [data-view],.precision-panel,.precision-table td,.precision-actions>* { min-inline-size:0 }
+.precision-panel { padding:var(--lecco-panel-pad);gap:var(--lecco-panel-gap) }
+.precision-tools,.overview-summaries,.more-group,.settings-center,.proxy-group-grid { gap:var(--lecco-panel-gap) }
+.overview-summaries,.proxy-group-grid { align-items:stretch }
+.precision-actions { row-gap:8px;align-items:center }
+.precision-actions :is(button,select,input[type=search]) { min-height:44px }
+.precision-tools input[type=search] { max-inline-size:32rem }
+.event-filters button[aria-pressed=true] { color:var(--accent);background:var(--accent-soft);border-color:var(--accent) }
+.event-scroll {
+ max-block-size: min(32rem,58vh);
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-gutter:stable;
+}
+.event-scroll .precision-table { border-collapse:separate;border-spacing:0 }
+.event-scroll th { position:sticky;top:0;z-index:1;background:var(--surface) }
+.event-scroll th:first-child { width:34% }
+.event-scroll th:nth-child(2) { width:24% }
+.event-detail summary { cursor:pointer;min-block-size:28px }
+.event-detail p { margin:.3rem 0;color:var(--muted) }
+
+@media (prefers-reduced-motion:reduce) {
+ #content:is(.enter-page,.enter-child,.enter-parent) :is(.page-heading,[data-view]),
+ .precision-home-menu[open] > :not(summary),.precision-dialog[open] { animation:none }
+}

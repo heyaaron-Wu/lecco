@@ -1,0 +1,56 @@
+'use strict';
+
+import * as fs from 'fs';
+import { connect } from 'ubus';
+import { create_bridge, load_credential } from 'lecco.readonly';
+import { create_control } from 'lecco.control';
+const control=create_control(fs);
+
+const bus = connect(null, 2);
+const bridge = create_bridge({
+    bus: bus, is_enabled:control.enabled,
+    read_secret: () => load_credential(fs),
+    now: () => int(+split(fs.readfile('/proc/uptime',128), ' ')[0] * 1000)
+});
+
+const public_bridge = create_bridge({
+    bus:bus, public_gateway:true, is_enabled:control.enabled, read_secret:()=>load_credential(fs),
+    now:()=>int(+split(fs.readfile('/proc/uptime',128),' ')[0]*1000)
+});
+
+// Runs inside existing rpcd; no new listener, process supervisor or daemon.
+function access(request,method,scope,action){
+ const args=request.args??{},sid=args.ubus_rpc_session;
+ const expected=method=='set_enabled'?['ubus_rpc_session','enabled']:['ubus_rpc_session'];
+ if(type(sid)!='string'||!match(sid,/^[0-9a-f]{32}$/)||sid=='00000000000000000000000000000000')return {schema:'LECCO-CONTROL-1',error:{code:'PERMISSION'}};
+ for(let k in keys(args))if(index(expected,k)<0)return {schema:'LECCO-CONTROL-1',error:{code:'PERMISSION'}};
+ if(method=='set_enabled' && type(args.enabled)!='bool')return {schema:'LECCO-CONTROL-1',error:{code:'STATE'}};
+ return bus.defer('session','access',{ubus_rpc_session:sid,scope:'ubus',object:'lecco.control',function:method},function(rc,r){
+  let result;
+  if(rc!=0 || r?.access!==true)result={schema:'LECCO-CONTROL-1',error:{code:'PERMISSION'}};
+  else result=action(args);
+  request.reply(result);
+ });
+}
+return {
+    'lecco.control': {
+        status:{args:{ubus_rpc_session:''},call:function(r){return access(r,'status','read',()=>control.status());}},
+        set_enabled:{args:{ubus_rpc_session:'',enabled:false},call:function(r){return access(r,'set_enabled','write',a=>control.set_enabled(a.enabled));}}
+    },
+    'lecco.public': {
+        overview: { args:{}, call:function(request) {
+            // No HTTP ubus ACL is granted for this object, including anonymous.
+            try { return public_bridge(request); }
+            catch(e) { return {schema:'LECCO-READONLY-BRIDGE-1',error:{code:'BRIDGE_UNAVAILABLE'}}; }
+        }}
+    },
+    'lecco.readonly': {
+        overview: {
+            args: {ubus_rpc_session:''},
+            call: function(request) {
+                try { return bridge(request); }
+                catch (e) { return {schema:'LECCO-READONLY-BRIDGE-1',error:{code:'BRIDGE_UNAVAILABLE'}}; }
+            }
+        }
+    }
+};

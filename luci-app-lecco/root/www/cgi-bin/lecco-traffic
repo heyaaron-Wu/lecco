@@ -1,0 +1,5 @@
+#!/usr/bin/ucode
+'use strict';
+import * as fs from 'fs';
+import {serve_traffic} from 'lecco.traffic-http';
+serve_traffic(fs,getenv(),'proxy');

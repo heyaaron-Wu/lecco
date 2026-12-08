@@ -1,0 +1,80 @@
+.precision-tools { display:grid;gap:14px }
+.precision-tools.card { padding:0;border:0;box-shadow:none;background:none }
+.precision-panel { margin:0;min-width:0;padding:18px;display:grid;gap:14px }
+.precision-panel h2,.precision-dialog h2 { margin:0;font-size:16px }
+.precision-note { margin:0;color:var(--precision-muted);font-size:.875rem;line-height:1.55;overflow-wrap:anywhere }
+.precision-note:empty { display:none }
+.precision-figures { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px;margin:0 }
+.precision-figures > div { border-top:1px solid var(--precision-line);padding-top:8px;min-width:0 }
+.precision-figures dt { color:var(--precision-muted);font-size:.8rem }
+.precision-figures dd { margin:.2rem 0 0;color:var(--precision-text);font-weight:640;overflow-wrap:anywhere }
+.precision-actions,.usage-custom-dates { display:flex;align-items:center;flex-wrap:wrap;gap:8px }
+.precision-actions button,.precision-actions a { min-height:44px }
+.precision-actions a { display:inline-flex;align-items:center }
+.precision-link { color:var(--precision-blue);font-weight:620;text-decoration:none }
+.precision-link:hover { text-decoration:underline }
+.precision-table { border-collapse:collapse;width:100%;table-layout:fixed;font-size:.85rem }
+.precision-table th,.precision-table td { padding:9px 6px;text-align:left;border-bottom:1px solid var(--precision-line);overflow-wrap:anywhere }
+.precision-table th { color:var(--precision-muted);font-size:.78rem }
+.precision-table tr:last-child td { border-bottom:0 }
+.precision-trend { width:100%;color:var(--precision-blue);background:var(--precision-bg);border-radius:8px }
+.precision-trend circle { fill:currentColor }
+.precision-trend text { fill:var(--precision-muted);font-size:13px }
+.precision-gridline { stroke:var(--precision-line);stroke-width:1px }
+.precision-form label,.usage-custom-dates label { display:grid;gap:4px;min-width:0;font-size:.9rem }
+.precision-fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px }
+.precision-fields[hidden] { display:none }
+.precision-form input:not([type=checkbox]),.precision-form select,.precision-tools input[type=search],.usage-custom-dates input { min-width:0;width:100%;box-sizing:border-box }
+.precision-form input[type=checkbox] { width:20px;height:20px }
+.precision-form > button { justify-self:start }
+.precision-plan-lead { display:grid;gap:4px;color:var(--precision-muted) }
+.precision-plan-lead strong { color:var(--precision-text);font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.18 }
+.precision-panel progress { width:100%;height:8px;accent-color:var(--precision-blue) }
+.precision-dialog { padding:22px;color:var(--precision-text);
+ border-radius:13px;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto }
+.precision-dialog p,.precision-dialog .precision-actions { margin-top:14px }
+.precision-dialog .precision-actions { justify-content:flex-end }
+.precision-home-plan { display:flex;flex-wrap:wrap;gap:6px;color:var(--precision-blue);align-items:baseline }
+.precision-home-plan[hidden] { display:none }
+.precision-home-plan small { color:var(--precision-muted) }
+.usage-custom-dates { margin-bottom:12px;align-items:end }
+.usage-custom-dates[hidden] { display:none }
+.usage-custom-dates [role=alert] { flex:1 1 100%;color:var(--precision-muted);font-size:.82rem }
+.usage-custom-dates [role=alert]:empty { display:none }
+@media(max-width:420px) {
+ .precision-panel { padding:13px }
+ .precision-table th,.precision-table td { padding-inline:4px }
+ .usage-custom-dates label { flex:1 1 105px;max-width:100% }
+}
+.maintenance-checks,.maintenance-device-list,.maintenance-preview{display:grid;gap:10px;min-width:0}
+.maintenance-check{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+.maintenance-check span{font-size:.875rem;color:var(--muted)}
+.maintenance-check span[data-state="FAULT"],.maintenance-check span[data-state="READ_ERROR"]{color:var(--danger,#dc5c61)}
+.maintenance-check details{grid-column:1/-1;min-width:0}
+.maintenance-check pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.maintenance-device,.maintenance-preview-row{border:1px solid var(--border);border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.maintenance-device summary,.at-command-reference summary{cursor:pointer;padding-block:8px;min-height:32px}
+.maintenance-device dl,.at-command-reference dl{display:grid;grid-template-columns:minmax(7ch,auto) minmax(0,1fr);gap:6px 12px;margin:10px 0}
+.maintenance-device dd,.at-command-reference dd{margin:0;overflow-wrap:anywhere}
+.maintenance-device dt,.at-command-reference small{color:var(--muted)}
+.maintenance-device input:not([type="checkbox"]),.maintenance-backup-scopes input[type="file"]{max-width:100%;min-width:0}
+.maintenance-device form{margin-top:10px}
+.maintenance-backup-scopes{display:grid;gap:14px;min-width:0}
+.maintenance-backup-scopes fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px 16px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:0}
+.maintenance-backup-scopes fieldset label{display:flex;flex-direction:row;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+#precision-backup input[type="checkbox"],.maintenance-device input[type="checkbox"]{appearance:auto;accent-color:var(--accent);flex:none;inline-size:17px;block-size:17px;min-width:0;min-height:0;margin:0;padding:0}
+.maintenance-preview-row p{margin:6px 0}
+.at-command-reference small{display:block;font-size:.78rem}
+.usage-exports{margin:8px 0}
+@media(max-width:600px){
+ .maintenance-check{grid-template-columns:minmax(0,1fr) auto}
+ .maintenance-check strong{grid-column:1;overflow-wrap:anywhere}
+ .maintenance-check span{grid-row:2;grid-column:1}
+ .maintenance-check button{grid-column:2;grid-row:1/3;min-height:44px}
+ .maintenance-device summary,.at-command-reference summary{min-height:44px}
+}
+
+.openclash-unlock { margin-block-start:var(--ui-space-4);min-inline-size:0 }
+.openclash-unlock summary { min-block-size:44px;align-content:center }
+.openclash-unlock-log { padding-inline-start:1.25em;overflow-wrap:anywhere }
+.openclash-unlock-log li + li { margin-block-start:.45rem }

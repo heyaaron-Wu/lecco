@@ -1,0 +1,2 @@
+# Preserve the frozen baseline's file bytes and existing line endings.
+* -text

@@ -1,0 +1,105 @@
+/* Byte totals, separate from the live Mihomo rate chart. */
+.usage-card,.usage-detail{grid-column:1/-1;min-width:0}
+.usage-card,.usage-detail{--usage-download:#367bd6;--usage-upload:#118775}
+[data-theme=dark] :is(.usage-card,.usage-detail){--usage-download:#79aef7;--usage-upload:#5ec8b4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.usage-card,.usage-detail){--usage-download:#79aef7;--usage-upload:#5ec8b4}}
+.usage-detail{display:grid;gap:14px}
+.usage-detail[hidden],.usage-detail [hidden],.usage-card [hidden]{display:none}
+.usage-header,.usage-detail-nav{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.usage-header h2,.usage-records h2{margin:0}
+.usage-header p,.usage-status{font-size:12px;color:var(--muted);margin:2px 0 0}
+.usage-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:13px;font-weight:600}
+.usage-link:hover{text-decoration:underline}
+.usage-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:16px 30px;align-items:end;margin-top:10px}
+.usage-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin:0}
+.usage-figures dt,.usage-point-values dt,.usage-technical dt{font-size:12px;color:var(--muted)}
+.usage-figures dd{margin:2px 0 0;font-size:clamp(20px,3vw,32px);font-weight:675;line-height:1.25;font-variant-numeric:tabular-nums}
+.usage-unit{font-size:.7em;font-weight:600;white-space:nowrap}
+.usage-figures small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+#usage-ratio{margin-top:13px}
+.usage-ratio-track{width:100%;height:6px;display:block;border-radius:4px;overflow:hidden}
+.usage-ratio-labels,.usage-trend-heading,.usage-spark-labels,.usage-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+.usage-ratio-labels{font-size:11px;margin-top:5px}
+.usage-trend-heading h3{font-size:13px;margin:0}
+.usage-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 13px;font-size:11px;color:var(--muted)}
+.usage-legend span,.usage-ratio-labels span{display:inline-flex;align-items:center;gap:5px}
+.usage-rx::before,.usage-tx::before,.usage-legend .usage-missing::before{content:'';width:8px;height:8px;border-radius:2px;flex:none}
+.usage-rx::before{background:var(--usage-download)}
+.usage-tx::before{background:var(--usage-upload)}
+.usage-legend .usage-missing::before{border:1px dashed var(--muted)}
+.usage-spark,.usage-plot{display:block;width:100%;height:auto}
+.usage-spark{height:61px;margin-top:6px}
+.usage-spark-labels{font-size:10px;color:var(--muted)}
+.usage-download{fill:var(--usage-download)}
+.usage-upload{fill:var(--usage-upload)}
+.usage-track-fill{fill:var(--surface-muted)}
+.usage-grid-line{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.usage-missing-mark{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.usage-zero-mark{stroke:var(--foreground);stroke-width:1;vector-effect:non-scaling-stroke}
+.usage-notice{background:var(--surface-muted);border-inline-start:3px solid var(--warning);border-radius:4px;padding:7px 10px;margin:3px 0;font-size:12px;color:var(--foreground)}
+.usage-kpis{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 24px;align-items:center}
+.usage-primary-figures dd{font-size:clamp(23px,3.2vw,36px)}
+.usage-detail-figures{grid-template-columns:repeat(3,minmax(0,1fr));border-inline-start:1px solid var(--border);padding-inline-start:24px}
+.usage-detail-figures dd{font-size:clamp(16px,2vw,21px)}
+.usage-health{display:flex;flex-wrap:wrap;gap:7px 22px;margin:0;padding-inline:2px;font-size:12px}
+.usage-health div{display:flex;gap:6px;align-items:baseline;min-width:0}
+.usage-health dt{color:var(--muted);flex:none}
+.usage-health dd{margin:0}
+.usage-health dd[data-warning=true]{color:var(--warning);font-weight:600}
+.usage-detail-nav{margin-top:-8px}
+.usage-history,.usage-records,.usage-technical{min-width:0}
+.usage-ranges{max-width:100%;flex-wrap:wrap}
+.usage-ranges button{min-height:44px;padding-inline:12px;min-width:0}
+.usage-chart-toolbar{justify-content:flex-end;margin:9px 0 3px}
+.usage-chart-toolbar label{display:inline-flex;align-items:center;gap:6px;color:var(--muted);margin-right:auto}
+.usage-chart-toolbar select,.usage-point-controls select{min-height:44px;background:var(--surface);color:var(--foreground);padding-inline:7px}
+.usage-plot{cursor:crosshair}
+.usage-axis-label,.usage-axis-unit{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
+.usage-selected-bar{fill:var(--accent-soft)}
+.usage-inspector{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:10px 12px;margin-top:6px;background:var(--surface-muted);border-radius:9px}
+.usage-point-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;max-width:100%}
+.usage-point-controls button{min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}
+.usage-point-controls select{width:100%;max-width:100%;min-width:0}
+.usage-point-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 16px;margin:0;font-variant-numeric:tabular-nums}
+.usage-point-values dt{display:flex;align-items:center;gap:5px}
+.usage-point-values :is(.usage-rx,.usage-tx)::before{display:none}
+.usage-point-values .usage-rx dt::before,.usage-point-values .usage-tx dt::before{content:'';width:8px;height:8px;flex:none;border-radius:2px;background:var(--usage-download)}
+.usage-point-values .usage-tx dt::before{background:var(--usage-upload)}
+.usage-point-values dd{font-weight:650;margin:1px 0 0}
+.usage-empty,#usage-records-empty{color:var(--muted);margin:12px 0;font-size:13px}
+.usage-records table{border-collapse:collapse;table-layout:fixed;width:100%;margin-top:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.usage-records :is(th,td){padding:7px 4px;border-bottom:1px solid var(--border);text-align:right;overflow-wrap:normal}
+.usage-records tr>:first-child{text-align:left;width:29%;padding-left:0}
+.usage-records thead th{color:var(--muted);font-weight:500}
+.usage-records tbody th{font-weight:500}
+.usage-records tbody td:last-child{font-weight:650}
+.usage-records tr:last-child>*{border-bottom:0}
+.usage-record-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;
+  padding-top:9px;margin-top:5px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+.usage-record-actions button{min-height:44px;color:var(--accent);border-color:var(--border);background:var(--surface-muted)}
+.usage-technical summary{cursor:pointer;display:flex;align-items:center;min-height:44px;font-weight:650}
+.usage-technical summary::after{content:'+';margin-left:auto;color:var(--muted)}
+.usage-technical[open] summary::after{content:'−'}
+.usage-technical dl{margin:4px 0 0;display:grid;gap:7px}
+.usage-technical dl div{display:grid;grid-template-columns:minmax(8.3rem,.4fr) minmax(0,1fr);gap:4px 10px}
+.usage-technical dd{margin:0;min-width:0;font-size:12px;overflow-wrap:anywhere}
+#usage-continuity-events{display:grid;gap:8px;margin:8px 0 0;padding-inline-start:20px;font-size:12px}
+#usage-continuity-events div,#usage-continuity-events p{color:var(--muted);margin:3px 0;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .usage-overview{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:6px}
+  .usage-trend{border-top:1px solid var(--border);padding-top:9px}
+  .usage-spark{height:44px}
+  .usage-figures{gap:6px 9px}
+  .usage-figures dd{font-size:20px}
+  .usage-kpis{grid-template-columns:minmax(0,1fr);gap:11px}
+  .usage-primary-figures dd{font-size:25px}
+  .usage-detail-figures{border-inline-start:0;border-top:1px solid var(--border);padding:10px 0 0}
+  .usage-detail-figures dd{font-size:16px}
+  .usage-inspector{padding:8px}
+  .usage-point-controls,.usage-point-values{width:100%}
+  .usage-history-header{gap:8px}
+  .usage-ranges button{padding-inline:9px}
+  .usage-records :is(th,td){font-size:11px;padding-inline:2px}
+  .usage-records tr>:first-child{width:31%}
+  .usage-technical dl div{grid-template-columns:minmax(0,1fr)}
+}

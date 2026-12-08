@@ -1,0 +1,22 @@
+{
+  "luci-app-lecco-control": {
+    "description": "Authenticated Lecco enable switch and fixed Mihomo selector/mode control; never granted to lecco-readonly",
+    "read": {
+      "ubus": {
+        "lecco.control": [
+          "status"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "lecco.control": [
+          "set_enabled"
+        ],
+        "lecco.mihomo-control": [
+          "control"
+        ]
+      }
+    }
+  }
+}

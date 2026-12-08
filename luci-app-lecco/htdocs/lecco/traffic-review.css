@@ -1,0 +1,34 @@
+/* 12.35 isolated visual review: keep the two desktop telemetry cards on one
+   shared grid track while allowing their contents to size naturally. */
+:root[data-view=overview] #traffic-card,
+:root[data-view=overview] #usage-card {
+  align-self: stretch;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width:1180px) {
+  :root[data-view=overview] #traffic-card,
+  :root[data-view=overview] #usage-card { display:flex; flex-direction:column; }
+  :root[data-view=overview] #traffic-card .chart-layout { flex:0 0 auto; }
+  :root[data-view=overview] #usage-card .usage-overview { flex:1 1 auto; align-content:start; }
+}
+
+/* The visible axis and SVG share one physical plot height. The clamp keeps
+   the chart compact without using a card-height hack. */
+#traffic-card .chart-layout { min-height:0; }
+#traffic-card .chart-wrap,
+#traffic-card .chart-y-axis {
+  height:clamp(132px, 18vw, 154px);
+}
+#traffic-card .chart-wrap { box-sizing:border-box; }
+
+@media (max-width:520px) {
+  #traffic-card .chart-wrap,
+  #traffic-card .chart-y-axis { height:clamp(128px, 40vw, 150px); }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #traffic-card .chart-wrap,
+  #traffic-card .chart-y-axis { transition:none; }
+}

@@ -1,0 +1,26 @@
+#!/usr/bin/ucode
+'use strict';
+import * as fs from 'fs';
+import { telemetry_request } from 'lecco.gateway';
+import { create_control } from 'lecco.control';
+import { create_telemetry,create_projected_cache } from 'lecco.telemetry';
+import { note_mihomo } from 'lecco.precision-observe';
+function send(status,p){print('Status: ',status,'\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\n\r\n',sprintf('%J',p),'\n');}
+const schema='LECCO-MIHOMO-1';
+const request=telemetry_request(getenv());
+if(!request){send('403 Forbidden',{schema,error:{code:'PERMISSION'}});exit(0);}
+const after=request.afterSample;
+let p;
+const now=()=>int(+split(fs.readfile('/proc/uptime',128),' ')[0]*1000);
+const control=create_control(fs),bridge=create_telemetry({enabled:control.enabled,now,afterSample:after==null?null:+after,cache:create_projected_cache(fs,now,'overview'),run:function(kind){
+ p=fs.popen('/usr/bin/lua /usr/share/lecco/mihomo.lua overview','r');if(!p)die('UNAVAILABLE');let raw='';
+ while(true){let part=p.read(4096);if(!part)break;raw+=part;if(length(raw)>1048576)die('LIMIT');}
+ let rc=p.close();p=null;if(rc!=0)die('UNAVAILABLE');return raw;
+}});
+let r=bridge('overview',{});if(p)p.close();
+if(!r.error){
+ const view=fs.lstat('/usr/lib/lua/luci/controller/openclash.lua');
+ r.openclashLuci=view?.type=='file'&&view.uid==0&&(view.mode&0o022)==0;
+}
+if(r.error?.code!='DISABLED')note_mihomo(r);
+send(r.error?(index(['BUSY','BUSY_LOCK','RATE_LIMIT'],r.error.code)>=0?'429 Too Many Requests':'503 Service Unavailable'):'200 OK',r);

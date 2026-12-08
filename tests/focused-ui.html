@@ -1,0 +1,201 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecco 12.51 定向回归</title>
+<body>
+<pre id="results"></pre>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const width = Number(params.get('width'));
+const results = document.querySelector('#results');
+if (!width) {
+  const variants = ['1440-light', '320-dark', '390-light'];
+  const report = {};
+  addEventListener('message', event => {
+    if (event.origin !== location.origin || !variants.includes(event.data?.key)) return;
+    report[event.data.key] = event.data.result;
+    if (variants.every(key => report[key])) {
+      results.textContent = JSON.stringify(report);
+      document.body.dataset.result = Object.values(report).every(row => row.ok) ? 'PASS' : 'FAIL';
+      void fetch('/report',{method:'POST',body:JSON.stringify(report)});
+    } else mount(variants.find(key => !report[key]));
+  });
+  function mount(key) {
+    const [w, theme] = key.split('-');
+    const frame = document.createElement('iframe');
+    frame.title = key;
+    frame.width = w;
+    frame.height = 700;
+    frame.src = '?width=' + w + '&theme=' + theme;
+    document.body.append(frame);
+  }
+  mount(variants[0]);
+} else {
+  const theme = params.get('theme');
+  const key = width + '-' + theme;
+  const checks = [];
+  const check = (name, value) => { if (!value) throw Error(name); checks.push(name); };
+  async function waitFor(test) {
+    for (let i = 0; i < 40; i++) {
+      if (test()) return;
+      await new Promise(resolve => setTimeout(resolve, 15));
+    }
+    throw Error('等待页面回执超时');
+  }
+  async function run() {
+    document.documentElement.dataset.theme = theme;
+    check('实际浏览器视口和主题', innerWidth === width && document.documentElement.dataset.theme === theme);
+    const markup = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html');
+    const entries = markup.querySelector('#entries-card');
+    check('设备管理仅保留既有后台入口', entries.querySelectorAll('a').length === 3 &&
+      !entries.textContent.includes('充值') && entries.querySelector('a[href="/cgi-bin/luci/"]') !== null);
+    check('保留自定义快捷入口和表单', markup.querySelector('#plugin-links') !== null &&
+      markup.querySelector('#plugin-form #plugin-url') !== null);
+    await Promise.all([...markup.querySelectorAll('link[rel=stylesheet]')].map(source =>
+      new Promise((resolve, reject) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = new URL(source.getAttribute('href'), location.origin + '/').href;
+        link.onload = resolve;
+        link.onerror = reject;
+        document.head.append(link);
+      })));
+    document.body.style.margin = '8px';
+    const panel = document.importNode(markup.querySelector('#openclash-unlock'), true);
+    const cell = document.createElement('div');
+    const devices = document.createElement('div');
+    document.body.append(panel, cell, devices);
+    const [{attachOpenClashUnlock}, {renderCellularPanels}, {attachLanDevices,LAN_KEY}, {renderManualAt}] = await Promise.all([
+      import('/openclash-unlock.js'), import('/cellular-panels.js'), import('/lan-devices.js'),import('/manual-at.js'),
+    ]);
+    const pending = [];
+    attachOpenClashUnlock(panel, {
+      readOnly: false,
+      request: signal => new Promise(resolve => pending.push({resolve, signal})),
+    });
+    const summary = panel.querySelector('summary');
+    const arrow = () => getComputedStyle(summary, '::after').transform;
+    const closedArrow = arrow();
+    check('折叠图标可见', closedArrow !== 'none');
+    summary.click();
+    await waitFor(() => pending.length === 1);
+    const response = target => ({
+      state:'AVAILABLE', enabled:true, intervalMinutes:10, logAvailable:true,
+      checks:[{service:'HBO Max',target,enabled:true}], events:[],
+    });
+    pending[0].resolve(response('第一次'));
+    await waitFor(() => panel.textContent.includes('第一次'));
+    check('展开图标旋转', panel.open && arrow() !== closedArrow);
+    check('缺失日志时间不显示 null', !panel.textContent.includes('null'));
+    panel.querySelector('button').click();
+    await waitFor(() => pending.length === 2);
+    summary.click();
+    await waitFor(() => pending[1].signal.aborted);
+    summary.click();
+    await waitFor(() => pending.length === 3);
+    pending[2].resolve(response('重新打开'));
+    pending[1].resolve(response('过期响应'));
+    await waitFor(() => panel.textContent.includes('重新打开'));
+    check('刷新折叠后重开，旧响应不覆盖', !panel.textContent.includes('过期响应') && pending.length === 3);
+    renderCellularPanels(cell, {}, Date.now());
+    cell.querySelector('#cellular-tab-diagnostics').click();
+    for (const name of ['.cellular-source-details', '.cellular-capability-details', '.capability-contract-details']) {
+      const head = cell.querySelector(name + ' > summary');
+      check(name + ' 现有展开指示未重复', getComputedStyle(head,'::before').content !== 'none' &&
+        getComputedStyle(head,'::after').content === 'none');
+    }
+    const route=document.createElement('section');route.id='content';route.dataset.view='signal';
+    const terminal=document.createElement('section');terminal.className='cellular-manual-at';
+    route.append(terminal);document.body.append(route);
+    const value='99999999999999999999';
+    const complete='+CCID: '+value+'\r\nOK\r\n';
+    let allowed=false, proof=null, sends=0, copied=null, exported=null;
+    const wrap=(action,data)=>Response.json({schema:'LECCO-PRECISION-1',action,data});
+    const deny=()=>new Response('',{status:403});
+    const api=async(path,options)=>{
+     if(path!=='/cgi-bin/luci/lecco_api/precision'||options.cache!=='no-store')throw Error('Unexpected request');
+     const {action,args}=JSON.parse(options.body);
+     if(action==='manual-at-status')return allowed&&(!args.proof||args.proof===proof)?wrap(action,{authorized:true}):deny();
+     if(action!=='manual-at')throw Error('Unexpected action');
+     sends++;
+     if(!allowed)return deny();
+     proof=args.proof;
+     return wrap(action,{schema:'LECCO-MANUAL-AT-2',id:args.requestId,status:'OK',stage:'MODEM',
+      bodyState:'FILTERED',raw:'[redacted]\nOK',privateRaw:complete});
+    };
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+     writeText:async text=>{copied=text;},
+     write:async ([item])=>{copied=await (await item.getType('text/plain')).text();},
+    }});
+    const createUrl=URL.createObjectURL;
+    URL.createObjectURL=blob=>{void blob.text().then(text=>{exported=text;});return createUrl(blob);};
+    const nativeTimeout=window.setTimeout.bind(window);
+    window.setTimeout=(fn,ms,...args)=>nativeTimeout(fn,ms===60000?2500:ms,...args);
+    renderManualAt(document,terminal,{readOnly:false,request:api});
+    const control=action=>terminal.querySelector('[data-at-action="'+action+'"]');
+    const atInput=terminal.querySelector('[data-at-command]');
+    atInput.value='AT+CCID';atInput.dispatchEvent(new Event('input'));
+    await waitFor(()=>terminal.textContent.includes('管理权限未授权'));
+    check('终端显示未授权及站内授权入口',terminal.querySelector('a[href="#settings/access"]')!==null&&sends===0);
+    route.hidden=true;await Promise.resolve();
+    allowed=true;route.hidden=false;
+    await waitFor(()=>terminal.textContent.includes('管理权限已授权'));
+    check('授权返回保留草稿且未重发',atInput.value==='AT+CCID'&&sends===0);
+    control('advanced').click();
+    const sendAt=()=>{control('send').click();control('confirm-command').click();};
+    sendAt();
+    await waitFor(()=>control('reveal-private'));
+    check('完整响应默认未进入DOM',!terminal.textContent.includes(value)&&sends===1);
+    check('操作按钮位于视口内',control('copy-private').getBoundingClientRect().right<=innerWidth);
+    control('reveal-private').click();
+    await waitFor(()=>terminal.textContent.includes(value));
+    check('显示需要授权并在原位展示',control('reveal-private').getAttribute('aria-pressed')==='true');
+    control('copy-all').click();
+    await waitFor(()=>copied!==null);
+    check('批量复制始终脱敏',!copied.includes(value));
+    terminal.querySelector('.at-response-actions').open=true;
+    control('export-all').click();
+    await waitFor(()=>exported!==null);
+    check('导出与浏览器存储不含完整响应',!exported.includes(value)&&!JSON.stringify(localStorage).includes(value));
+    control('copy-private').click();
+    await waitFor(()=>copied===complete);
+    check('完整复制保留原始换行',copied===complete&&sends===1);
+    control('reveal-private').click();
+    check('隐藏清除原文DOM',!terminal.textContent.includes(value));
+    allowed=false;
+    control('reveal-private').click();
+    await waitFor(()=>!control('reveal-private'));
+    check('撤销授权后清理且未重发',!terminal.textContent.includes(value)&&sends===1);
+    await new Promise(resolve=>nativeTimeout(resolve,705));
+    allowed=true;sendAt();
+    await waitFor(()=>control('reveal-private'));
+    document.dispatchEvent(new Event('lecco-management-logout'));
+    check('退出清理完整响应控件',!control('reveal-private')&&!terminal.textContent.includes(value));
+    await new Promise(resolve=>nativeTimeout(resolve,705));
+    sendAt();await waitFor(()=>control('reveal-private'));
+    window.dispatchEvent(new Event('pagehide'));
+    check('页面离开清理完整响应且不重发',!control('reveal-private')&&sends===3);
+    await new Promise(resolve=>nativeTimeout(resolve,705));
+    sendAt();await waitFor(()=>control('reveal-private'));
+    await new Promise(resolve=>nativeTimeout(resolve,2600));
+    check('短期响应到期自动清理',!control('reveal-private')&&!terminal.textContent.includes(value)&&sends===4);
+    window.setTimeout=nativeTimeout;URL.createObjectURL=createUrl;route.remove();
+    const data = {rows:[{ip:'192.0.2.3',mac:'02:00:00:00:00:03',hostname:'测试设备',observation:'NEIGHBOUR_RECORD'}]};
+    if (width === 320) Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Fixture','SecurityError');}});
+    if (width === 390) localStorage.setItem(LAN_KEY,'invalid fixture');
+    const ui = attachLanDevices(devices, () => '');
+    ui.update(data);
+    check('始终可查看联网设备', devices.textContent.includes('测试设备'));
+    const editor = devices.querySelector('.lan-device-edit');
+    if (width === 1440) {
+      devices.querySelector('summary').click();
+      editor.click();
+      check('存储正常时备注弹窗可用', devices.querySelector('dialog').open);
+    } else {
+      check('存储异常时备注不可写', editor.disabled && devices.textContent.includes('设备列表仍可查看'));
+      if (width === 390) check('损坏备注原文保留', localStorage.getItem(LAN_KEY) === 'invalid fixture');
+    }
+    check('无横向页面溢出', document.documentElement.scrollWidth <= innerWidth);
+  }
+  try { await run(); parent.postMessage({key,result:{ok:true,checks}},location.origin); }
+  catch (error) { parent.postMessage({key,result:{ok:false,checks,error:String(error)}},location.origin); }
+}
+</script>

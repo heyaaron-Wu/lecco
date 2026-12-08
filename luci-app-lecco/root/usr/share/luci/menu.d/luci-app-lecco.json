@@ -1,0 +1,50 @@
+{
+  "admin/status/lecco": {
+    "title": "Lecco",
+    "order": 5,
+    "action": {
+      "type": "view",
+      "path": "lecco/overview"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-lecco"
+      ]
+    }
+  },
+  "lecco_api/proxy": {
+    "action": {
+      "function": "proxy",
+      "type": "function",
+      "module": "luci.lecco_action"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-lecco-control"
+      ]
+    },
+    "auth": {
+      "methods": [
+        "cookie:sysauth_https"
+      ],
+      "login": false
+    }
+  },
+  "lecco_api/precision": {
+    "action": {
+      "function": "precision",
+      "type": "function",
+      "module": "luci.lecco_action"
+    },
+    "depends": { "acl": ["luci-app-lecco-control"] },
+    "auth": { "methods": ["cookie:sysauth_https"], "login": false }
+  },
+  "lecco_api/auth": {
+    "auth": {},
+    "action": {
+      "function": "auth",
+      "module": "luci.lecco_action",
+      "type": "function"
+    }
+  }
+}

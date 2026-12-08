@@ -1,0 +1,10 @@
+{
+  "luci-app-lecco": {
+    "description": "Lecco navigation and fixed readonly bridge only; data uses a separate dedicated identity",
+    "read": {
+      "ubus": {
+        "lecco.readonly": [ "overview" ]
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+#!/bin/sh /etc/rc.common
+START=98
+STOP=9
+USE_PROCD=1
+
+start_service() {
+    umask 077
+    local runtime=/var/run/lecco-precision
+    [ ! -L "$runtime" ] || return 1
+    (mkdir -p "$runtime" && chmod 700 "$runtime") || return 1
+    rm -f "$runtime/stop-history" "$runtime/stop-quality" "$runtime/history-stopped.json" "$runtime/quality-stopped.json"
+    procd_open_instance history
+    procd_set_param command /usr/bin/ucode /usr/share/ucode/lecco/precision-observer.uc
+    procd_set_param term_timeout 2
+    procd_close_instance
+    procd_open_instance quality
+    procd_set_param command /usr/bin/ucode /usr/share/ucode/lecco/precision-quality-worker.uc
+    procd_set_param term_timeout 2
+    procd_close_instance
+}
+
+stop_service() {
+    running || return 0
+    local runtime=/var/run/lecco-precision
+    [ -d "$runtime" ] && [ ! -L "$runtime" ] || return 1
+    (umask 077; : > "$runtime/stop-history"; : > "$runtime/stop-quality") || return 1
+    local attempt
+    for attempt in 1 2 3 4 5 6; do
+        [ -f "$runtime/history-stopped.json" ] && [ -f "$runtime/quality-stopped.json" ] && break
+        sleep 1
+    done
+}

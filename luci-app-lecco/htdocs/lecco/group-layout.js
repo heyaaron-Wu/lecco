@@ -1,0 +1,16 @@
+// Display preferences only. Never passes changed groups to RPC/control/delay identity code.
+const cache=new WeakMap(),uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[46][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v);
+function hash(text){let a=2166136261,b=2246822519;for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b^text.charCodeAt(i),3266489917);}return(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');}
+export function describeGroupLayout(data){
+ if(!data||typeof data!=='object')return[];if(cache.has(data))return cache.get(data);
+ const names=new Map(),nodeNames=new Map();for(const g of data.groups??[])names.set(g.name,(names.get(g.name)??0)+1);for(const n of data.nodes??[]){const a=nodeNames.get(n.name)??[];a.push(n);nodeNames.set(n.name,a);}
+ const descriptors=(data.groups??[]).map(g=>{const nodes=nodeNames.get(g.name)??[],n=nodes.length===1?nodes[0]:null,ambiguous=names.get(g.name)!==1||nodes.length>1||n&&n.type!==g.type;
+  const canonical=JSON.stringify([g.type,g.name,[...new Set(g.members??[])].sort()]);const native=!ambiguous&&n&&uuid(n.proxyId);return{group:g,name:g.name,type:g.type,id:ambiguous?null:native?'u:'+g.type+':'+n.proxyId.toLowerCase():'f:'+hash(canonical),identitySource:ambiguous?'AMBIGUOUS':native?'NATIVE_UUID':'UNIQUE_NAME_TYPE_MEMBERS',guard:native?'':canonical};});
+ const ids=new Map();for(const d of descriptors)if(d.id){const old=ids.get(d.id);if(old){old.id=null;d.id=null;old.identitySource=d.identitySource='AMBIGUOUS';}else ids.set(d.id,d);}
+ cache.set(data,descriptors);return descriptors;
+}
+export function validateGroupLayout(v){const valid=x=>typeof x==='string'&&x.length<=180&&/^[uf]:/.test(x)&&!/[\x00-\x1f\x7f]/.test(x);return{order:[...new Set(Array.isArray(v?.order)?v.order.filter(valid):[])].slice(0,128),hidden:[...new Set(Array.isArray(v?.hidden)?v.hidden.filter(valid):[])].slice(0,128)};}
+export function orderedGroupDescriptors(data,prefs,{includeHidden=false,search=false}={}){const p=validateGroupLayout(prefs),rank=new Map(p.order.map((id,i)=>[id,i])),hidden=new Set(p.hidden);return describeGroupLayout(data).map((d,i)=>({...d,index:i,hidden:!!d.id&&hidden.has(d.id)})).filter(d=>includeHidden||search||!d.hidden).sort((a,b)=>(rank.get(a.id)??(p.order.length+a.index))-(rank.get(b.id)??(p.order.length+b.index)));}
+export function moveGroupPreference(data,prefs,id,delta){const all=orderedGroupDescriptors(data,prefs,{includeHidden:true}),index=all.findIndex(g=>g.id===id),target=index+delta,p=validateGroupLayout(prefs);if(index<0||target<0||target>=all.length)return p;[all[index],all[target]]=[all[target],all[index]];return{...p,order:all.filter(g=>g.id).map(g=>g.id)};}
+export function reorderGroupPreference(data,prefs,from,to){let all=orderedGroupDescriptors(data,prefs,{includeHidden:true}),a=all.findIndex(g=>g.id===from),b=all.findIndex(g=>g.id===to),p=validateGroupLayout(prefs);if(a<0||b<0||a===b)return p;const [x]=all.splice(a,1);all.splice(b,0,x);return{...p,order:all.filter(g=>g.id).map(g=>g.id)};}
+export function toggleGroupHidden(prefs,id,hidden){const p=validateGroupLayout(prefs);if(!id)return p;return{...p,hidden:hidden?[...new Set([...p.hidden,id])].slice(0,128):p.hidden.filter(x=>x!==id)};}
